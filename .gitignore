@@ -4,3 +4,4 @@ obj/
 *.user
 appsettings.*.local.json
 appsettings.local.json
+azure.local.json

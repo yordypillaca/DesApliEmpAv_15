@@ -1,0 +1,179 @@
+@gateway = http://localhost:5000
+@tokenRecepcion = pega-el-token-de-recepcion
+@tokenVeterinario = pega-el-token-del-veterinario
+
+### Login recepcion (200)
+POST {{gateway}}/gateway/auth/login
+Content-Type: application/json
+
+{
+  "correo": "recepcion@vetandes.pe",
+  "clave": "Clinica2026!"
+}
+
+### Login veterinario (200)
+POST {{gateway}}/gateway/auth/login
+Content-Type: application/json
+
+{
+  "correo": "veterinario@vetandes.pe",
+  "clave": "Clinica2026!"
+}
+
+### Login clave incorrecta (401)
+POST {{gateway}}/gateway/auth/login
+Content-Type: application/json
+
+{
+  "correo": "recepcion@vetandes.pe",
+  "clave": "clave-incorrecta"
+}
+
+### Registro correo repetido (409)
+POST {{gateway}}/gateway/auth/registro
+Content-Type: application/json
+
+{
+  "correo": "recepcion@vetandes.pe",
+  "clave": "Clinica2026!"
+}
+
+### Perfil sin token (401)
+GET {{gateway}}/gateway/auth/perfil
+
+### Perfil con token (200)
+GET {{gateway}}/gateway/auth/perfil
+Authorization: Bearer {{tokenRecepcion}}
+
+### Listar pacientes (200)
+GET {{gateway}}/gateway/pacientes
+
+### Especie inválida (400)
+GET {{gateway}}/gateway/pacientes?especie=Tigre
+
+### Paciente por id sin token (401, lo exige la API)
+GET {{gateway}}/gateway/pacientes/1
+
+### Paciente por id (200)
+GET {{gateway}}/gateway/pacientes/1
+Authorization: Bearer {{tokenVeterinario}}
+
+### Paciente inexistente (404)
+GET {{gateway}}/gateway/pacientes/999
+Authorization: Bearer {{tokenVeterinario}}
+
+### Crear paciente sin token (401)
+POST {{gateway}}/gateway/pacientes
+Content-Type: application/json
+
+{
+  "nombre": "Coco",
+  "especie": "Perro",
+  "raza": "Beagle",
+  "sexo": "Macho",
+  "pesoKg": 11.4,
+  "fechaNacimiento": "2020-06-15",
+  "propietarioId": 2
+}
+
+### Crear paciente con recepcion (201)
+POST {{gateway}}/gateway/pacientes
+Content-Type: application/json
+Authorization: Bearer {{tokenRecepcion}}
+
+{
+  "nombre": "Coco",
+  "especie": "Perro",
+  "raza": "Beagle",
+  "sexo": "Macho",
+  "pesoKg": 11.4,
+  "fechaNacimiento": "2020-06-15",
+  "propietarioId": 2
+}
+
+### Actualizar paciente con recepcion (403)
+PUT {{gateway}}/gateway/pacientes/1
+Content-Type: application/json
+Authorization: Bearer {{tokenRecepcion}}
+
+{
+  "nombre": "Luna",
+  "especie": "Perro",
+  "raza": "Labrador",
+  "sexo": "Hembra",
+  "pesoKg": 18.5,
+  "fechaNacimiento": "2021-03-14",
+  "propietarioId": 1
+}
+
+### Actualizar paciente con veterinario (204)
+PUT {{gateway}}/gateway/pacientes/1
+Content-Type: application/json
+Authorization: Bearer {{tokenVeterinario}}
+
+{
+  "nombre": "Luna",
+  "especie": "Perro",
+  "raza": "Labrador",
+  "sexo": "Hembra",
+  "pesoKg": 18.5,
+  "fechaNacimiento": "2021-03-14",
+  "propietarioId": 1
+}
+
+### Listar propietarios sin token (401, lo exige la API)
+GET {{gateway}}/gateway/propietarios
+
+### Listar propietarios (200)
+GET {{gateway}}/gateway/propietarios
+Authorization: Bearer {{tokenRecepcion}}
+
+### Crear propietario con veterinario (403)
+POST {{gateway}}/gateway/propietarios
+Content-Type: application/json
+Authorization: Bearer {{tokenVeterinario}}
+
+{
+  "documento": "70111222",
+  "nombre": "Nora Castillo",
+  "telefono": "956123478",
+  "correo": "nora.castillo@correo.com"
+}
+
+### Crear propietario con recepcion (201)
+POST {{gateway}}/gateway/propietarios
+Content-Type: application/json
+Authorization: Bearer {{tokenRecepcion}}
+
+{
+  "documento": "70111222",
+  "nombre": "Nora Castillo",
+  "telefono": "956123478",
+  "correo": "nora.castillo@correo.com"
+}
+
+### Eliminar propietario con pacientes (409)
+DELETE {{gateway}}/gateway/propietarios/1
+Authorization: Bearer {{tokenVeterinario}}
+
+### Veterinarios sin token (401)
+GET {{gateway}}/gateway/veterinarios
+
+### Veterinarios con token (200)
+GET {{gateway}}/gateway/veterinarios
+Authorization: Bearer {{tokenRecepcion}}
+
+### Veterinario por id (200)
+GET {{gateway}}/gateway/veterinarios/2
+Authorization: Bearer {{tokenRecepcion}}
+
+### Veterinario inexistente (404)
+GET {{gateway}}/gateway/veterinarios/999
+Authorization: Bearer {{tokenRecepcion}}
+
+### Ruta que no existe (404)
+GET {{gateway}}/gateway/no-existe
+
+### Con VeterinariosApi detenido, repetir esta llamada (502)
+GET {{gateway}}/gateway/veterinarios/1
+Authorization: Bearer {{tokenRecepcion}}

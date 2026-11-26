@@ -1,4 +1,4 @@
-@host = http://localhost:5100
+@host = http://localhost:5055
 
 ### Propietarios: listar (200)
 GET {{host}}/api/propietarios
